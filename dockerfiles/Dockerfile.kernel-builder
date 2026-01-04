@@ -1,0 +1,25 @@
+FROM ubuntu:20.04
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install \
+        git-core gnupg flex bison build-essential zip curl zlib1g-dev \
+        libc6-dev-i386 x11proto-core-dev libx11-dev lib32z1-dev \
+	libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig -y
+
+
+RUN apt-get update && apt-get install sudo vim wget zstd python2 libtinfo5 \
+     ctags python-is-python2 lib32ncurses-dev libncurses5-dev libssl-dev bc cpio kmod -y
+	
+RUN useradd -m -s /bin/bash kernel-builder && \
+    echo "kernel-builder:kernel-builder" | chpasswd && \
+    adduser kernel-builder sudo && \
+    echo "kernel-builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/kernel-builder
+
+RUN curl -o /usr/local/bin/ufdt_apply_overlay https://raw.githubusercontent.com/MotorolaMobilityLLC/readme/refs/heads/master/ufdt_apply_overlay_MMI-QPRS30.80-58-3/ufdt_apply_overlay && chmod +x /usr/local/bin/ufdt_apply_overlay
+RUN curl -o /usr/local/bin/dtc https://raw.githubusercontent.com/MotorolaMobilityLLC/readme/refs/heads/master/dtc_PPYS29.105-134-7/dtc && chmod +x /usr/local/bin/dtc
+
+
+WORKDIR /home/kernel-builder
+
+USER kernel-builder
+
+CMD ["bash"]
